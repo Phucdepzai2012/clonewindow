@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Win 11 Web VM</title>
+<style>
+:root{
+  --accent:#4cc2ff;
+  --glass:rgba(30,35,45,.78);
+  --glass2:rgba(20,24,31,.92);
+  --text:#f7f7f7;
+  --muted:#b8bec9;
+  --border:rgba(255,255,255,.13);
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:"Segoe UI",Arial,sans-serif;background:#0b1020;color:var(--text)}
+button,input,textarea{font:inherit}
+button{color:inherit;border:0}
+#desktop{
+  position:relative;width:100%;height:100%;
+  background:
+   radial-gradient(circle at 45% 25%,rgba(50,120,255,.24),transparent 28%),
+   radial-gradient(circle at 75% 65%,rgba(70,30,170,.25),transparent 28%),
+   linear-gradient(145deg,#0a1020 0%,#121c3d 46%,#090d18 100%);
+}
+#wallpaper{
+ position:absolute;inset:0;overflow:hidden;pointer-events:none
+}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.35}
+.b1{width:380px;height:380px;left:12%;top:10%;background:#0b70ff}
+.b2{width:480px;height:480px;right:9%;bottom:6%;background:#783cff}
+.b3{width:260px;height:260px;left:50%;top:35%;background:#00c6ff}
+#icons{
+ position:absolute;left:20px;top:18px;display:grid;grid-template-columns:90px;gap:12px
+}
+.desktop-icon{
+ width:84px;padding:8px 4px;border-radius:8px;text-align:center;cursor:pointer;
+ text-shadow:0 1px 3px #000
+}
+.desktop-icon:hover{background:rgba(255,255,255,.11)}
+.desktop-icon .ico{font-size:38px;line-height:44px}
+.desktop-icon .label{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#taskbar{
+ position:absolute;left:8px;right:8px;bottom:8px;height:58px;border-radius:16px;
+ background:rgba(28,33,43,.78);backdrop-filter:blur(25px);border:1px solid var(--border);
+ display:flex;align-items:center;justify-content:center;z-index:10000;box-shadow:0 12px 30px rgba(0,0,0,.35)
+}
+.task-left,.task-right{position:absolute;display:flex;align-items:center;gap:6px}
+.task-left{left:10px}.task-right{right:10px}
+.task-center{display:flex;gap:5px}
+.tb{
+ width:43px;height:43px;border-radius:10px;background:transparent;cursor:pointer;display:grid;place-items:center;font-size:21px
+}
+.tb:hover,.tb.active{background:rgba(255,255,255,.12)}
+#clock{font-size:12px;text-align:right;line-height:15px;padding:3px 8px}
+#start{
+ position:absolute;left:50%;transform:translateX(-50%);bottom:74px;width:620px;height:610px;
+ border-radius:20px;background:rgba(24,28,36,.93);backdrop-filter:blur(30px);
+ border:1px solid var(--border);box-shadow:0 25px 70px rgba(0,0,0,.55);z-index:9999;padding:22px;display:none
+}
+#start.open{display:block;animation:pop .15s ease-out}
+@keyframes pop{from{transform:translateX(-50%) translateY(14px);opacity:0}to{transform:translateX(-50%) translateY(0);opacity:1}}
+.search{width:100%;height:44px;border-radius:10px;background:#10151e;border:1px solid var(--border);color:white;padding:0 15px;outline:none}
+.start-section{margin-top:19px}.start-title{display:flex;justify-content:space-between;font-size:14px;color:#dfe4eb;margin-bottom:10px}
+.apps-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.app-tile{height:90px;border-radius:11px;background:transparent;cursor:pointer;text-align:center}
+.app-tile:hover{background:rgba(255,255,255,.09)}
+.app-tile .aico{font-size:27px;margin-top:10px}.app-tile .aname{font-size:11px;margin-top:7px}
+.recents{background:rgba(255,255,255,.035);border-radius:12px;padding:12px}
+.recent-item{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;cursor:pointer}
+.recent-item:hover{background:rgba(255,255,255,.07)}
+#quick{
+ position:absolute;right:14px;bottom:73px;width:330px;border-radius:16px;padding:14px;
+ background:rgba(25,29,37,.95);backdrop-filter:blur(25px);border:1px solid var(--border);
+ box-shadow:0 20px 50px rgba(0,0,0,.45);z-index:9998;display:none
+}
+#quick.open{display:block}
+.qhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.qrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.qbtn{background:rgba(255,255,255,.07);padding:12px 8px;border-radius:10px;cursor:pointer;text-align:center;font-size:12px}
+.qbtn.on{background:rgba(76,194,255,.25);outline:1px solid rgba(76,194,255,.5)}
+.slider{width:100%}
+#notifications{
+ position:absolute;right:14px;bottom:73px;width:350px;display:none;z-index:10002
+}
+#notifications.open{display:block}
+.note{background:rgba(25,29,37,.96);border:1px solid var(--border);border-radius:15px;padding:14px;margin-top:8px;box-shadow:0 15px 40px rgba(0,0,0,.4)}
+.note .nhead{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.note .ntext{margin-top:5px;font-size:13px}
+.window{
+ position:absolute;left:180px;top:80px;width:720px;height:460px;background:rgba(28,32,40,.92);
+ backdrop-filter:blur(22px);border:1px solid var(--border);border-radius:14px;
+ box-shadow:0 22px 60px rgba(0,0,0,.45);overflow:hidden;min-width:300px;min-height:220px
+}
+.window.max{left:12px!important;top:12px!important;width:calc(100% - 24px)!important;height:calc(100% - 78px)!important}
+.window.min{display:none}
+.titlebar{height:42px;display:flex;align-items:center;padding:0 10px 0 14px;background:rgba(255,255,255,.025);cursor:move;user-select:none}
+.wtitle{flex:1;font-size:13px}.wcontrols{display:flex;gap:5px}
+.wbtn{width:34px;height:30px;border-radius:6px;background:transparent;cursor:pointer}.wbtn:hover{background:rgba(255,255,255,.08)}
+.wbtn.close:hover{background:#c42b2b}
+.wcontent{height:calc(100% - 42px);overflow:auto}
+.explorer{height:100%;display:flex}
+.sidebar{width:190px;border-right:1px solid var(--border);padding:10px}
+.sideitem{padding:9px 10px;border-radius:8px;font-size:13px;cursor:pointer}
+.sideitem:hover,.sideitem.sel{background:rgba(255,255,255,.08)}
+.filearea{flex:1;padding:14px}
+.path{font-size:12px;color:var(--muted);margin-bottom:13px}
+.files{display:grid;grid-template-columns:repeat(auto-fill,minmax(95px,1fr));gap:8px}
+.file{
+ border-radius:10px;padding:12px 5px;text-align:center;cursor:pointer
+}
+.file:hover{background:rgba(255,255,255,.07)}
+.file .fi{font-size:35px}.file .fn{font-size:12px;margin-top:6px}
+.notepad{display:flex;flex-direction:column;height:100%}
+.npbar{padding:8px;border-bottom:1px solid var(--border);display:flex;gap:8px}
+.npbtn{padding:7px 10px;border-radius:7px;background:rgba(255,255,255,.08);cursor:pointer;font-size:12px}
+#noteText{flex:1;width:100%;resize:none;border:0;outline:0;background:transparent;color:#f5f7fa;padding:16px;font-family:Consolas,monospace;font-size:14px;line-height:1.5}
+.settings{padding:18px}
+.setnav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}
+.settab{padding:8px 12px;border-radius:8px;background:rgba(255,255,255,.07);cursor:pointer;font-size:12px}
+.settab.on{background:rgba(76,194,255,.2)}
+.setcard{padding:14px;border:1px solid var(--border);border-radius:12px;margin-bottom:12px}
+.setcard h3{font-size:14px;margin:0 0 12px}.setcard p{font-size:12px;color:var(--muted)}
+.row{display:flex;justify-content:space-between;gap:15px;align-items:center;padding:9px 0}
+select,input[type=text],input[type=password]{background:#0f141c;color:#fff;border:1px solid var(--border);border-radius:7px;padding:7px 9px}
+.term{height:100%;background:#080b0f;display:flex;flex-direction:column}
+#termOut{flex:1;overflow:auto;padding:13px;font-family:Consolas,monospace;font-size:13px;white-space:pre-wrap}
+#termIn{border:0;border-top:1px solid #1d2530;outline:0;background:#0b0f14;color:#bfffc6;padding:12px;font-family:Consolas,monospace}
+.browser{height:100%;display:flex;flex-direction:column}
+.urlbar{display:flex;gap:8px;padding:8px;border-bottom:1px solid var(--border)}
+.urlbar input{flex:1}
+.browserpage{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:25px}
+.store-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:15px}
+.store-card{padding:16px;border:1px solid var(--border);border-radius:12px;background:rgba(255,255,255,.03)}
+.store-card .ico{font-size:34px}.store-card h4{margin:7px 0}.store-card button{background:rgba(76,194,255,.18);padding:7px 12px;border-radius:7px;cursor:pointer}
+.login{
+ position:absolute;inset:0;background:linear-gradient(135deg,#070b16,#192a59);display:flex;align-items:center;justify-content:center;z-index:20000
+}
+.login-box{text-align:center}.avatar{width:86px;height:86px;border-radius:50%;margin:auto;display:grid;place-items:center;font-size:39px;background:rgba(255,255,255,.15);border:1px solid var(--border)}
+.login-name{margin-top:13px;font-size:22px}.login-sub{font-size:12px;color:#bdc7d7;margin-top:5px}
+.login button{margin-top:18px;padding:10px 24px;background:rgba(255,255,255,.13);border-radius:8px;cursor:pointer}
+.toast{
+ position:absolute;right:18px;top:18px;background:rgba(22,27,35,.96);border:1px solid var(--border);padding:12px 15px;border-radius:11px;
+ box-shadow:0 15px 40px rgba(0,0,0,.4);z-index:30000;display:none;font-size:13px
+}
+@media(max-width:850px){
+ #start{width:calc(100% - 20px);height:calc(100% - 90px)}
+ .window{left:5%!important;top:4%!important;width:90%!important;height:70%!important}
+ .apps-grid{grid-template-columns:repeat(4,1fr)}
+ .task-center{gap:0}
+}
+</style>
+</head>
+<body>
+<div id="desktop">
+  <div id="wallpaper"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+
+  <div id="icons">
+    <div class="desktop-icon" ondblclick="openApp('explorer')"><div class="ico">🗂️</div><div class="label">This PC</div></div>
+    <div class="desktop-icon" ondblclick="openApp('browser')"><div class="ico">🌐</div><div class="label">Browser</div></div>
+    <div class="desktop-icon" ondblclick="openApp('notepad')"><div class="ico">📝</div><div class="label">Notepad</div></div>
+    <div class="desktop-icon" ondblclick="openApp('terminal')"><div class="ico">💻</div><div class="label">Terminal</div></div>
+    <div class="desktop-icon" ondblclick="openApp('settings')"><div class="ico">⚙️</div><div class="label">Settings</div></div>
+  </div>
+
+  <div id="windows"></div>
+
+  <div id="start">
+    <input class="search" id="startSearch" placeholder="Search apps, files, settings..." oninput="searchStart()">
+    <div class="start-section"><div class="start-title"><b>Pinned</b><span>All apps ›</span></div><div class="apps-grid" id="pinned"></div></div>
+    <div class="start-section"><div class="start-title"><b>Recommended</b><span>More ›</span></div><div class="recents">
+      <div class="recent-item" onclick="openApp('notepad')"><span>📝</span><div><b>Notepad</b><br><small style="color:var(--muted)">Local text editor</small></div></div>
+      <div class="recent-item" onclick="openApp('terminal')"><span>💻</span><div><b>Terminal</b><br><small style="color:var(--muted)">Command console</small></div></div>
+      <div class="recent-item" onclick="openApp('explorer')"><span>🗂️</span><div><b>This PC</b><br><small style="color:var(--muted)">Browse virtual files</small></div></div>
+    </div></div>
+    <div style="position:absolute;left:22px;right:22px;bottom:16px;display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:12px">👤 Guest</span><button class="qbtn" style="padding:7px 12px" onclick="lock()">🔒 Lock</button>
+    </div>
+  </div>
+
+  <div id="quick">
+    <div class="qhead"><b>Quick settings</b><span style="color:var(--muted);font-size:12px">Web VM</span></div>
+    <div class="qrow">
+      <div class="qbtn on" onclick="toggleQ(this)">📶<br>Wi‑Fi</div>
+      <div class="qbtn on" onclick="toggleQ(this)">🔵<br>Bluetooth</div>
+      <div class="qbtn" onclick="toggleQ(this)">✈️<br>Airplane</div>
+      <div class="qbtn" onclick="toggleQ(this)">🌙<br>Night light</div>
+      <div class="qbtn" onclick="openApp('settings')">⚙️<br>Settings</div>
+      <div class="qbtn" onclick="toast('Web VM: online')">✅<br>Status</div>
+    </div>
+    <div style="margin-top:15px;font-size:12px;color:var(--muted)">Brightness</div>
+    <input class="slider" type="range" min="30" max="100" value="90" oninput="document.getElementById('desktop').style.filter='brightness('+this.value+'%)'">
+    <div style="margin-top:13px;font-size:12px;color:var(--muted)">Volume</div>
+    <input class="slider" type="range" min="0" max="100" value="70">
+  </div>
+
+  <div id="notifications">
+    <div class="note"><div class="nhead"><b>Windows Web VM</b><span>now</span></div><div class="ntext">Welcome! Đây là hệ điều hành mô phỏng chạy hoàn toàn trong trình duyệt.</div></div>
+  </div>
+
+  <div id="taskbar">
+    <div class="task-left">
+      <button class="tb" onclick="toggleStart()" title="Start">⊞</button>
+    </div>
+    <div class="task-center" id="taskCenter">
+      <button class="tb" onclick="openApp('explorer')" title="File Explorer">🗂️</button>
+      <button class="tb" onclick="openApp('browser')" title="Browser">🌐</button>
+      <button class="tb" onclick="openApp('notepad')" title="Notepad">📝</button>
+      <button class="tb" onclick="openApp('terminal')" title="Terminal">💻</button>
+      <button class="tb" onclick="openApp('settings')" title="Settings">⚙️</button>
+    </div>
+    <div class="task-right">
+      <button class="tb" onclick="toggleQuick()" title="Quick settings">⌃</button>
+      <button class="tb" onclick="toggleNotif()" title="Notifications">🔔</button>
+      <button class="tb" id="clock"></button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="login" id="login">
+    <div class="login-box">
+      <div class="avatar">👤</div>
+      <div class="login-name">Guest</div>
+      <div class="login-sub">Windows 11 Web VM</div>
+      <button onclick="unlock()">Enter</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const apps={
+ explorer:{title:'File Explorer',icon:'🗂️',w:780,h:500},
+ browser:{title:'Browser',icon:'🌐',w:820,h:520},
+ notepad:{title:'Notepad',icon:'📝',w:700,h:500},
+ terminal:{title:'Terminal',icon:'💻',w:720,h:480},
+ settings:{title:'Settings',icon:'⚙️',w:760,h:560},
+ store:{title:'Microsoft Store',icon:'🛍️',w:760,h:520}
+};
+const pinnedApps=['explorer','browser','notepad','terminal','settings','store'];
+const files=[
+ {name:'Documents',icon:'📁',kind:'folder'},{name:'Downloads',icon:'📥',kind:'folder'},
+ {name:'Pictures',icon:'🖼️',kind:'folder'},{name:'Music',icon:'🎵',kind:'folder'},
+ {name:'project.html',icon:'🌐',kind:'file'},{name:'notes.txt',icon:'📄',kind:'file'},
+ {name:'README.md',icon:'📘',kind:'file'},{name:'Games',icon:'🎮',kind:'folder'}
+];
+let z=10, winId=0;
+const state={notes:localStorage.getItem('wvm_notes')||'',accent:localStorage.getItem('wvm_accent')||'#4cc2ff'};
+
+document.documentElement.style.setProperty('--accent',state.accent);
+document.getElementById('pinned').innerHTML=pinnedApps.map(id=>`<button class="app-tile" data-name="${apps[id].title.toLowerCase()}" onclick="openApp('${id}');toggleStart(false)"><div class="aico">${apps[id].icon}</div><div class="aname">${apps[id].title}</div></button>`).join('');
+
+function toggleStart(force){
+ const el=document.getElementById('start');
+ if(force===false){el.classList.remove('open');return}
+ el.classList.toggle('open'); closePanels('start');
+}
+function toggleQuick(){document.getElementById('quick').classList.toggle('open');closePanels('quick')}
+function toggleNotif(){document.getElementById('notifications').classList.toggle('open');closePanels('notifications')}
+function closePanels(except){
+ ['start','quick','notifications'].forEach(id=>{if(id!==except)document.getElementById(id).classList.remove('open')})
+}
+function toggleQ(el){el.classList.toggle('on')}
+function toast(msg){
+ const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';
+ clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2400)
+}
+function clock(){
+ const d=new Date(), time=d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}),date=d.toLocaleDateString('vi-VN');
+ document.getElementById('clock').innerHTML=time+'<br>'+date
+}
+setInterval(clock,1000);clock();
+
+document.getElementById('desktop').addEventListener('mousedown',()=>closePanels());
+
+function searchStart(){
+ const q=document.getElementById('startSearch').value.toLowerCase();
+ document.querySelectorAll('.app-tile').forEach(x=>x.style.display=x.dataset.name.includes(q)?'block':'none');
+}
+
+function openApp(type){
+ closePanels();
+ let id='win_'+(++winId);
+ const app=apps[type];
+ const win=document.createElement('div');win.className='window';win.id=id;win.style.width=app.w+'px';win.style.height=app.h+'px';
+ win.style.left=(Math.max(20,window.innerWidth/2-app.w/2+Math.random()*70-35))+'px';
+ win.style.top=(Math.max(20,90+Math.random()*70))+'px';win.style.zIndex=++z;
+ win.dataset.type=type;
+ win.innerHTML=`<div class="titlebar"><div class="wtitle">${app.icon} &nbsp;${app.title}</div><div class="wcontrols">
+ <button class="wbtn" onclick="minWin('${id}')">—</button><button class="wbtn" onclick="maxWin('${id}')">□</button><button class="wbtn close" onclick="closeWin('${id}')">✕</button></div></div><div class="wcontent">${contentFor(type,id)}</div>`;
+ document.getElementById('windows').appendChild(win);
+ makeDraggable(win);focusWin(win);
+}
+function focusWin(w){w.style.zIndex=++z}
+function closeWin(id){document.getElementById(id)?.remove()}
+function minWin(id){document.getElementById(id).classList.add('min')}
+function maxWin(id){document.getElementById(id).classList.toggle('max')}
+function makeDraggable(win){
+ const bar=win.querySelector('.titlebar');let sx=0,sy=0,ox=0,oy=0,drag=false;
+ bar.addEventListener('mousedown',e=>{
+  if(e.target.closest('.wbtn'))return;drag=true;focusWin(win);
+  sx=e.clientX;sy=e.clientY;ox=win.offsetLeft;oy=win.offsetTop;document.body.style.userSelect='none'
+ });
+ window.addEventListener('mousemove',e=>{if(!drag||win.classList.contains('max'))return;
+  win.style.left=Math.max(0,ox+e.clientX-sx)+'px';win.style.top=Math.max(0,oy+e.clientY-sy)+'px'
+ });
+ window.addEventListener('mouseup',()=>{drag=false;document.body.style.userSelect=''});
+ win.addEventListener('mousedown',()=>focusWin(win))
+}
+function contentFor(type,id){
+ if(type==='explorer')return `<div class="explorer"><div class="sidebar">
+ <div class="sideitem sel">🏠 Home</div><div class="sideitem">💻 This PC</div><div class="sideitem">📥 Downloads</div><div class="sideitem">🖼️ Pictures</div><div class="sideitem">🎵 Music</div><div class="sideitem">☁️ OneDrive</div>
+ </div><div class="filearea"><div class="path">Home › Guest</div><div class="files">${files.map(f=>`<div class="file" ondblclick="fileOpen('${f.name}')"><div class="fi">${f.icon}</div><div class="fn">${f.name}</div></div>`).join('')}</div></div></div>`;
+ if(type==='notepad')return `<div class="notepad"><div class="npbar"><button class="npbtn" onclick="saveNotes('${id}')">💾 Save</button><button class="npbtn" onclick="clearNotes('${id}')">🗑 Clear</button><button class="npbtn" onclick="toast('File: notes.txt')">ⓘ Info</button></div><textarea id="noteText_${id}" placeholder="Type here...">${escapeHtml(state.notes)}</textarea></div>`;
+ if(type==='browser')return `<div class="browser"><div class="urlbar"><button class="npbtn" onclick="browserHome('${id}')">⌂</button><input id="url_${id}" value="https://github.com/" onkeydown="if(event.key==='Enter')goUrl('${id}')"><button class="npbtn" onclick="goUrl('${id}')">Go</button></div><div class="browserpage" id="page_${id}"><div><div style="font-size:52px">🌐</div><h2>Windows Web Browser</h2><p style="color:var(--muted)">Nhập URL rồi bấm Go. Trang web thật sẽ mở ở tab mới.</p><button class="npbtn" onclick="window.open('https://github.com/','_blank')">Open GitHub</button></div></div></div>`;
+ if(type==='terminal')return `<div class="term"><div id="termOut_${id}">Windows Web VM Terminal<br>Type <b>help</b> for commands.<br><br></div><input id="termIn_${id}" placeholder="guest@winvm:~$ " onkeydown="termCmd(event,'${id}')"></div>`;
+ if(type==='store')return `<div class="store-grid">
+ ${['🧮 Calculator','🗒️ Sticky Notes','🎨 Paint','🎮 Games','📦 App Demo','🛠️ Dev Tools'].map((x,i)=>`<div class="store-card"><div class="ico">${x.split(' ')[0]}</div><h4>${x.substring(2)}</h4><p style="font-size:12px;color:var(--muted)">Web app demo</p><button onclick="toast('Installed locally (demo)')">Install</button></div>`).join('')}</div>`;
+ if(type==='settings')return `<div class="settings"><h2 style="margin-top:0">Settings</h2><div class="setnav"><button class="settab on">System</button><button class="settab">Personalization</button><button class="settab">Privacy</button></div>
+ <div class="setcard"><h3>🖥️ Display</h3><div class="row"><span>Scale</span><select onchange="toast('Scale changed to '+this.value)"><option>100%</option><option>125%</option><option>150%</option></select></div><div class="row"><span>Theme</span><select onchange="setTheme(this.value)"><option>Dark</option><option>Light</option></select></div></div>
+ <div class="setcard"><h3>🎨 Personalization</h3><p>Choose an accent color for the Web VM.</p><div class="row"><span>Accent</span><input type="color" value="${state.accent}" onchange="setAccent(this.value)"></div></div>
+ <div class="setcard"><h3>ℹ️ About</h3><p>Windows Web VM — browser-based operating system simulation. Data is stored in this browser using localStorage.</p></div></div>`;
+ return '';
+}
+function fileOpen(name){
+ if(name==='notes.txt')openApp('notepad');
+ else if(name.endsWith('.html')||name.endsWith('.md'))toast(name+' — local file demo');
+ else toast('Opened '+name+' (virtual file system)')
+}
+function saveNotes(id){
+ state.notes=document.getElementById('noteText_'+id).value;localStorage.setItem('wvm_notes',state.notes);toast('Saved to localStorage ✅')
+}
+function clearNotes(id){document.getElementById('noteText_'+id).value='';state.notes='';localStorage.setItem('wvm_notes','');toast('Cleared')}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function browserHome(id){document.getElementById('url_'+id).value='https://github.com/';document.getElementById('page_'+id).innerHTML='<div><div style="font-size:52px">🌐</div><h2>Windows Web Browser</h2><p style="color:var(--muted)">Enter a URL, then click Go.</p></div>'}
+function goUrl(id){
+ let u=document.getElementById('url_'+id).value.trim();
+ if(!/^https?:\/\//i.test(u))u='https://'+u;
+ document.getElementById('url_'+id).value=u;
+ const p=document.getElementById('page_'+id);
+ p.innerHTML=`<div><div style="font-size:42px">↗️</div><h3>Opening website...</h3><p style="color:var(--muted)">Browser security may block embedding some sites.</p><button class="npbtn" onclick="window.open('${u.replace(/'/g,"%27")}','_blank')">Open in new tab</button></div>`;
+}
+function termCmd(e,id){
+ if(e.key!=='Enter')return;
+ const input=document.getElementById('termIn_'+id),out=document.getElementById('termOut_'+id),cmd=input.value.trim(),lc=cmd.toLowerCase();
+ out.innerHTML+=`guest@winvm:~$ ${escapeHtml(cmd)}\n`;
+ let r='';
+ if(lc==='help')r='help  clear  cls  dir  ls  whoami  date  ver  echo <text>  start <app>';
+ else if(lc==='clear'||lc==='cls')out.textContent='';
+ else if(lc==='dir'||lc==='ls')r=files.map(x=>x.name).join('\n');
+ else if(lc==='whoami')r='guest';
+ else if(lc==='date')r=new Date().toString();
+ else if(lc==='ver')r='Windows Web VM 1.0 (browser simulation)';
+ else if(lc.startsWith('echo '))r=cmd.substring(5);
+ else if(lc.startsWith('start ')){const a=lc.substring(6);const map={notepad:'notepad',terminal:'terminal',explorer:'explorer',settings:'settings',browser:'browser',store:'store'};if(map[a]){openApp(map[a]);r='Starting '+a+'...'}else r='App not found'}
+ else if(cmd)r='Command not found. Type help.';
+ out.innerHTML+=escapeHtml(r)+'\n';
+ out.scrollTop=out.scrollHeight;input.value=''
+}
+function setAccent(v){state.accent=v;localStorage.setItem('wvm_accent',v);document.documentElement.style.setProperty('--accent',v);toast('Accent updated')}
+function setTheme(v){
+ if(v==='Light'){document.documentElement.style.setProperty('--text','#10131a');document.documentElement.style.setProperty('--muted','#5e6673')}
+ else {document.documentElement.style.setProperty('--text','#f7f7f7');document.documentElement.style.setProperty('--muted','#b8bec9')}
+ toast(v+' theme applied')
+}
+function lock(){document.getElementById('login').style.display='flex';document.getElementById('start').classList.remove('open')}
+function unlock(){document.getElementById('login').style.display='none';toast('Welcome to Windows Web VM')}
+window.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){closePanels()}
+ if(e.ctrlKey&&e.altKey&&e.key.toLowerCase()==='t'){e.preventDefault();openApp('terminal')}
+ if(e.key==='Meta' || e.key==='Win'){e.preventDefault();toggleStart()}
+});
+</script>
+</body>
+</html>
+# Windows 11 Web VM
+
+Đây là một bản mô phỏng giao diện/hệ điều hành Windows 11 chạy thuần HTML/CSS/JavaScript.
+
+## Chạy local
+Mở `index.html` bằng trình duyệt.
+
+## Đăng lên GitHub Pages
+1. Tạo repository mới trên GitHub.
+2. Upload `index.html`.
+3. Vào Settings → Pages.
+4. Source: Deploy from a branch.
+5. Chọn branch `main`, folder `/root`.
+6. Lưu và mở URL GitHub Pages được cấp.
+
+## Có gì
+- Desktop + wallpaper
+- Start Menu + search
+- Taskbar + clock
+- Cửa sổ kéo / minimize / maximize / close
+- File Explorer mô phỏng
+- Notepad lưu nội dung vào localStorage
+- Terminal với một số lệnh
+- Browser launcher
+- Settings + accent color
+- Quick Settings + notifications
+- Lock screen
+
+Lưu ý: đây là Web VM/simulator, không chạy kernel Windows 11 thật.
